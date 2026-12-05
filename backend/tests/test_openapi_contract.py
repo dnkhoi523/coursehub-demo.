@@ -1,3 +1,11 @@
+import os
+
+os.environ.setdefault("DB_HOST", "127.0.0.1")
+os.environ.setdefault("DB_PORT", "5432")
+os.environ.setdefault("DB_NAME", "coursehub")
+os.environ.setdefault("DB_USER", "coursehub_user")
+os.environ.setdefault("DB_PASSWORD", "test_dummy_password")
+
 from backend.app.main import app
 
 REQUIRED_PATHS = {
