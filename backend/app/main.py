@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .database import engine
+from .section_filters import filter_sections
 from .schemas import EnrollmentCreate
 logger = logging.getLogger(__name__)
 
@@ -95,21 +96,28 @@ def get_course(course_code: str) -> dict[str, object]:
 @app.get("/sections")
 def list_sections(
     available_only: bool = False,
+    course_code: str | None = None,
 ) -> list[dict[str, object]]:
     sql = """
     SELECT class_id, course_code, capacity, enrolled, remaining
     FROM v_section_summary
     """
-
-    if available_only:
-        sql += " WHERE remaining > 0"
-
     sql += " ORDER BY class_id"
 
     with engine.connect() as connection:
-        rows = connection.execute(text(sql)).mappings().all()
+        rows = [
+            dict(row)
+            for row in connection.execute(text(sql)).mappings().all()
+        ]
 
-    return [dict(row) for row in rows]
+    return [
+        dict(row)
+        for row in filter_sections(
+            rows,
+            course_code=course_code,
+            available_only=available_only,
+        )
+    ]
 
 @app.get("/students/{student_id}/enrollments")
 def list_student_enrollments(
