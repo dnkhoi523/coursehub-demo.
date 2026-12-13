@@ -28,9 +28,14 @@ export default function App() {
       setError("");
 
       try {
+        const params = new URLSearchParams();
+        if (onlyAvailable) params.set("available_only", "true");
+        const suffix = params.toString();
+        const sectionsPath = suffix ? `/sections?${suffix}` : "/sections";
+
         const [courseData, sectionData, enrollmentData] = await Promise.all([
           api("/courses", options),
-          api("/sections", options),
+          api(sectionsPath, options),
           api(`/students/${encodeURIComponent(studentId)}/enrollments`, options),
         ]);
 
@@ -54,7 +59,7 @@ export default function App() {
     loadData();
 
     return () => controller.abort();
-  }, [studentId, refresh]);
+  }, [studentId, onlyAvailable, refresh]);
 
   function chooseStudent(event) {
     event.preventDefault();
@@ -125,8 +130,7 @@ export default function App() {
       (row) =>
         `${row.class_id} ${row.course_code} ${row.course_name}`
           .toLowerCase()
-          .includes(keyword) &&
-        (!onlyAvailable || row.remaining > 0),
+          .includes(keyword),
     );
 
   const disabled = loading || busy || Boolean(error);
